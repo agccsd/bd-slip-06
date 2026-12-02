@@ -1,0 +1,54 @@
+==================================================
+SLIP 6 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. Create a new file called file1.txt in HDFS.
+hdfs dfs -touchz /file1.txt
+
+b. Copy file1.txt to a new file called file2.txt.
+hdfs dfs -cp /file1.txt /file2.txt
+
+c. Copy file2.txt to a new directory called copydir.
+hdfs dfs -mkdir /copydir
+hdfs dfs -cp /file2.txt /copydir/
+
+d. Verify the file contents in copydir.
+hdfs dfs -ls /copydir
+hdfs dfs -cat /copydir/file2.txt
+
+
+2. Consider the Friends Data set. Write a Map Reduce program to find age wise number of friends sorted on age.
+from mrjob.job import MRJob
+
+class MRFriendsAge(MRJob):
+    def mapper(self, _, line):
+        userId, name, age, friends = line.split(',')
+        yield int(age), int(friends)
+
+    def reducer(self, age, friends):
+        yield age, sum(friends)
+
+if __name__ == '__main__':
+    MRFriendsAge.run()
+
+
+3. Solve the following using HIVE. Write HQL queries for the following:
+1. Create a database with the name IRating.
+CREATE DATABASE IRating;
+
+2. Use the above created database.
+USE IRating;
+
+3. Create table Rating with the fields (userid, item_id, rating, timestamp) where fields are terminated by '\t'.
+CREATE TABLE Rating (userid INT, item_id INT, rating FLOAT, timestamp BIGINT)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY '\t';
+
+4. Load data from local storage in the path '/home/user/data/Item_Rating'.
+LOAD DATA LOCAL INPATH '/home/user/data/Item_Rating' INTO TABLE Rating;
+
+5. Find the average number of ratings per Item.
+SELECT item_id, AVG(rating) FROM Rating GROUP BY item_id;
+
+6. List the Item_id of all items which have received rating greater than 4.
+SELECT DISTINCT item_id FROM Rating WHERE rating > 4;
